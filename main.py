@@ -341,16 +341,22 @@ def draw_page():
 
 def main():
     canvas = draw_page()
-    here = os.path.dirname(os.path.abspath(__file__))
-    out = os.path.join(here, "entry.png")
-    size = save_png(canvas, out)
-    print(f"wrote {out} ({size} bytes)")
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR")
     if out_dir:
+        # Grader mode: the repo dir (/bot) is read-only, so write only to
+        # the output dir the grader reads.
         os.makedirs(out_dir, exist_ok=True)
-        out2 = os.path.join(out_dir, "entry.png")
-        size2 = save_png(canvas, out2)
-        print(f"wrote {out2} ({size2} bytes)")
+        out = os.path.join(out_dir, "entry.png")
+        size = save_png(canvas, out)
+        os.chmod(out, 0o644)
+        print(f"wrote {out} ({size} bytes)")
+    else:
+        # Local run: write next to this file.
+        here = os.path.dirname(os.path.abspath(__file__))
+        out = os.path.join(here, "entry.png")
+        size = save_png(canvas, out)
+        os.chmod(out, 0o644)
+        print(f"wrote {out} ({size} bytes)")
     return 0
 
 
